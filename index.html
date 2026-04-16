@@ -10,7 +10,6 @@
             --bar-bg: #e9e9e8;
             --bar-fill: #37352f;
         }
-        /* ダークモード対応 */
         @media (prefers-color-scheme: dark) {
             :root {
                 --text-color: #ffffff;
@@ -32,69 +31,97 @@
         .container {
             width: 90%;
             max-width: 400px;
-            text-align: center;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        .label-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
         }
         .label {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
-            margin-bottom: 8px;
+        }
+        .stats {
+            font-size: 11px;
+            opacity: 0.7;
         }
         .progress-bar {
             width: 100%;
-            height: 12px;
+            height: 8px;
             background-color: var(--bar-bg);
-            border-radius: 6px;
+            border-radius: 4px;
             overflow: hidden;
-            margin-bottom: 12px;
         }
-        #progress-fill {
+        .progress-fill {
             height: 100%;
             background-color: var(--bar-fill);
             width: 0%;
-            transition: width 1s ease-in-out;
-        }
-        .stats {
-            font-size: 12px;
-            opacity: 0.8;
+            transition: width 0.5s ease-in-out;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="label" id="year-label">2026 Year Progress</div>
-        <div class="progress-bar">
-            <div id="progress-fill"></div>
+        <div class="section">
+            <div class="label-group">
+                <div class="label">Today</div>
+                <div class="stats" id="day-text">--%</div>
+            </div>
+            <div class="progress-bar"><div id="day-fill" class="progress-fill"></div></div>
         </div>
-        <div class="stats" id="countdown-text">Remaining: -- days</div>
+
+        <div class="section">
+            <div class="label-group">
+                <div class="label">This Week</div>
+                <div class="stats" id="week-text">--%</div>
+            </div>
+            <div class="progress-bar"><div id="week-fill" class="progress-fill"></div></div>
+        </div>
+
+        <div class="section">
+            <div class="label-group">
+                <div class="label" id="year-label">Year</div>
+                <div class="stats" id="year-text">--%</div>
+            </div>
+            <div class="progress-bar"><div id="year-fill" class="progress-fill"></div></div>
+        </div>
     </div>
 
     <script>
-        function updateCountdown() {
+        function updateProgress() {
             const now = new Date();
-            const year = now.getFullYear();
-            const start = new Date(year, 0, 1);
-            const end = new Date(year + 1, 0, 1);
-            
-            // 年間の総ミリ秒と経過ミリ秒
-            const total = end - start;
-            const elapsed = now - start;
-            
-            // 進捗率 (%)
-            const progress = (elapsed / total) * 100;
-            
-            // 残り日数
-            const remainingDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
 
-            // 画面に反映
-            document.getElementById('year-label').innerText = `${year} Year Progress`;
-            document.getElementById('progress-fill').style.width = `${progress}%`;
-            document.getElementById('countdown-text').innerText = 
-                `あと ${remainingDays} 日 (${progress.toFixed(1)}% 経過)`;
+            // --- 1日の進捗 ---
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const dayProgress = ((now - startOfDay) / (1000 * 60 * 60 * 24)) * 100;
+            document.getElementById('day-fill').style.width = dayProgress + '%';
+            document.getElementById('day-text').innerText = dayProgress.toFixed(1) + '%';
+
+            // --- 1週間の進捗 (月曜始まり) ---
+            const dayOfWeek = now.getDay(); 
+            const diffToMonday = (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+            const startOfWeek = new Date(startOfDay);
+            startOfWeek.setDate(now.getDate() - diffToMonday);
+            const weekProgress = ((now - startOfWeek) / (1000 * 60 * 60 * 24 * 7)) * 100;
+            document.getElementById('week-fill').style.width = weekProgress + '%';
+            document.getElementById('week-text').innerText = weekProgress.toFixed(1) + '%';
+
+            // --- 1年の進捗 ---
+            const startOfYear = new Date(now.getFullYear(), 0, 1);
+            const endOfYear = new Date(now.getFullYear() + 1, 0, 1);
+            const yearProgress = ((now - startOfYear) / (endOfYear - startOfYear)) * 100;
+            document.getElementById('year-label').innerText = now.getFullYear() + ' Year';
+            document.getElementById('year-fill').style.width = yearProgress + '%';
+            document.getElementById('year-text').innerText = yearProgress.toFixed(1) + '%';
         }
 
-        updateCountdown();
-        // 1時間ごとに更新（ブラウザを開きっぱなしの場合用）
-        setInterval(updateCountdown, 1000 * 60 * 60);
+        updateProgress();
+        // 1分ごとに更新
+        setInterval(updateProgress, 60000);
     </script>
 </body>
 </html>
